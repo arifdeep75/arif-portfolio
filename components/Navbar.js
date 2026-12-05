@@ -12,6 +12,11 @@ const navLinks = [
   { label: "Services", href: "#services" },
 ];
 
+const activeSectionLinks = [
+  ...navLinks,
+  { label: "Contact", href: "#contact" },
+];
+
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -35,6 +40,82 @@ export default function Navbar() {
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return undefined;
+
+    const sections = activeSectionLinks
+      .map((link) => ({
+        label: link.label,
+        element: document.getElementById(link.href.slice(1)),
+      }))
+      .filter((section) => section.element);
+    const intersectingSections = new Set();
+    let observer;
+    let resizeTimeout;
+
+    const observeSections = () => {
+      observer?.disconnect();
+      intersectingSections.clear();
+
+      const headerHeight = Math.round(
+        menuButtonRef.current?.closest("header")?.getBoundingClientRect()
+          .height ?? 80,
+      );
+      const viewportHeight = window.innerHeight;
+      const activationBottom = Math.max(
+        headerHeight + 1,
+        Math.round(viewportHeight * 0.35),
+      );
+      const bottomMargin = Math.max(0, viewportHeight - activationBottom);
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              intersectingSections.add(entry.target);
+            } else {
+              intersectingSections.delete(entry.target);
+            }
+          });
+
+          let currentSection;
+          sections.forEach((section) => {
+            if (intersectingSections.has(section.element)) {
+              currentSection = section;
+            }
+          });
+
+          if (currentSection) {
+            setActiveLink((current) =>
+              current === currentSection.label ? current : currentSection.label,
+            );
+          }
+        },
+        {
+          rootMargin: `-${headerHeight}px 0px -${bottomMargin}px 0px`,
+          threshold: 0,
+        },
+      );
+
+      sections.forEach((section) => observer.observe(section.element));
+    };
+
+    observeSections();
+
+    const handleResize = () => {
+      window.clearTimeout(resizeTimeout);
+      resizeTimeout = window.setTimeout(observeSections, 120);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.clearTimeout(resizeTimeout);
+      observer?.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -167,6 +248,7 @@ export default function Navbar() {
             onClick={(event) =>
               handleNavigate(event, { label: "Contact", href: "#contact" })
             }
+            aria-current={activeLink === "Contact" ? "location" : undefined}
             className="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-base shadow-lg shadow-accent/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-soft hover:shadow-xl hover:shadow-accent/30"
           >
             Contact
@@ -246,6 +328,7 @@ export default function Navbar() {
               onClick={(event) =>
                 handleNavigate(event, { label: "Contact", href: "#contact" })
               }
+              aria-current={activeLink === "Contact" ? "location" : undefined}
               className="mt-1 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-accent px-4 text-sm font-semibold text-base transition-colors duration-300 hover:bg-accent-soft"
             >
               Contact
