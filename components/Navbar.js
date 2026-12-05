@@ -5,11 +5,11 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const navLinks = [
   { label: "Home", href: "#home" },
+  { label: "Projects", href: "#projects" },
   { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
   { label: "Education", href: "#education" },
   { label: "Services", href: "#services" },
-  { label: "Projects", href: "#projects" },
 ];
 
 export default function Navbar() {
@@ -74,10 +74,25 @@ export default function Navbar() {
 
     setActiveLink(link.label);
 
+    const scrollBehavior = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches
+      ? "auto"
+      : "smooth";
+
     if (link.href === "#home") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: scrollBehavior });
     } else {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      const headerHeight =
+        menuButtonRef.current?.closest("header")?.getBoundingClientRect()
+          .height ?? 0;
+      const targetTop =
+        target.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: scrollBehavior,
+      });
     }
 
     window.history.replaceState(null, "", link.href);
