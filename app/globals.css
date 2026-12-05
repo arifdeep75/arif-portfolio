@@ -65,8 +65,9 @@ body {
 
 .ambient-glow {
   background-image:
-    radial-gradient(60rem 30rem at 50% -12%, rgb(163 230 53 / 0.1), transparent 70%),
-    radial-gradient(40rem 24rem at 88% 0%, rgb(163 230 53 / 0.06), transparent 70%);
+    radial-gradient(55rem 26rem at 20% -14%, rgb(163 230 53 / 0.06), transparent 70%),
+    radial-gradient(34rem 20rem at 94% 6%, rgb(163 230 53 / 0.035), transparent 72%),
+    linear-gradient(to bottom, transparent 55%, var(--color-base) 100%);
 }
 
 .canvas-grid {
@@ -94,17 +95,4 @@ body {
   animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes float-slow {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
 
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.float-slow {
-  animation: float-slow 7s ease-in-out infinite;
-}
